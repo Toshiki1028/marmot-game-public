@@ -1,0 +1,14 @@
+:is(#debug-panel, #motion-debug-panel) { position:absolute; z-index:1200; top:1%; right:1%; width:25%; max-height:96%; overflow:auto; padding:0.8cqh; color:#fff; background:rgba(18,25,35,.94); border:2px solid #a9c0d0; border-radius:.6cqh; font:600 1.6cqh/1.25 sans-serif; user-select:text; }
+:is(#debug-panel, #motion-debug-panel)[hidden] { display:none; }
+:is(#debug-panel, #motion-debug-panel) header { display:flex; justify-content:space-between; align-items:center; gap:.5cqw; }
+:is(#debug-panel, #motion-debug-panel) h3 { font-size:1.7cqh; margin:.8cqh 0 .3cqh; border-bottom:1px solid #8aa3b3; }
+:is(#debug-panel, #motion-debug-panel) p { margin:.5cqh 0; color:#cbe4ef; }
+:is(#debug-panel, #motion-debug-panel) button, :is(#debug-panel, #motion-debug-panel) select, :is(#debug-panel, #motion-debug-panel) input { font:inherit; color:#172632; background:#f0f7fa; border:1px solid #839aaa; border-radius:.4cqh; padding:.25cqh .35cqw; }
+:is(#debug-panel, #motion-debug-panel) button { cursor:pointer; } :is(#debug-panel, #motion-debug-panel) button:hover { background:#bce4f2; }
+:is(#debug-panel, #motion-debug-panel) input[type=number] { width:4.5cqw; } :is(#debug-panel, #motion-debug-panel) input[type=checkbox] { width:auto; }
+:is(#debug-panel, #motion-debug-panel) label { display:flex; justify-content:space-between; align-items:center; gap:.4cqw; }
+:is(#debug-panel, #motion-debug-panel) .debug-grid { display:grid; grid-template-columns:1fr 1fr; gap:.3cqh; }
+:is(#debug-panel, #motion-debug-panel) .debug-fields { display:grid; grid-template-columns:1fr 1fr; gap:.3cqh .4cqw; }
+#test-indicators { position:absolute; z-index:1001; left:1%; bottom:1%; padding:.4cqh .6cqw; color:white; background:rgba(20,28,35,.85); border-radius:.5cqh; font:700 1.8cqh sans-serif; pointer-events:none; }
+#test-indicators[hidden], #test-record-notice[hidden] { display:none; }
+#test-record-notice { position:absolute; z-index:5; left:25%; top:85%; width:50%; margin:0; text-align:center; color:#9b302d; background:#fff4df; border-radius:.5cqh; font:700 2cqh sans-serif; }

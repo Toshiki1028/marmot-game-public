@@ -1,0 +1,37 @@
+.codex-edge-test/
+
+# Disposable browser profiles used for local verification (repository root).
+/.chrome-*/
+/.chromium-*/
+/.edge-*/
+/.codex-*/
+/chrome-profile*/
+/chromium-profile*/
+/edge-profile*/
+/playwright-profile*/
+
+# Generated verification harnesses, screenshots and temporary output.
+/.codex-*.html
+/.codex-*.png
+/.codex-*.jpg
+/.codex-*.webp
+/.codex-*.json
+/.codex-*.log
+/.codex-*.txt
+/.codex-*.tmp
+/.cache/
+/playwright-report/
+/test-results/
+
+# Local credentials, dependency folders and history backups are never published.
+/.env
+/.env.*
+/*.pem
+/*.key
+/*.pfx
+/*.p12
+/*.bundle
+/*.patch
+/backup/
+/backups/
+/node_modules/

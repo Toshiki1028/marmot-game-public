@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 240" role="img">
+ <defs>
+  <linearGradient id="player" x2="0" y2="1"><stop stop-color="#fff0e8"/><stop offset=".43" stop-color="#ff8175"/><stop offset=".53" stop-color="#df3028"/><stop offset="1" stop-color="#890b17"/></linearGradient>
+  <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff6b3"/><stop offset=".27" stop-color="#ffe67c"/><stop offset=".48" stop-color="#f5bb35"/><stop offset=".54" stop-color="#d58a0d"/><stop offset=".78" stop-color="#c27b0b"/><stop offset="1" stop-color="#ffce50"/></linearGradient>
+  <filter id="shadow" x="-20%" y="-30%" width="150%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="3"/><feOffset dx="6" dy="10"/><feComponentTransfer><feFuncA type="linear" slope=".75"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ </defs>
+ <g transform="translate(34 0) skewX(-10)" font-family="Arial Black, Arial, sans-serif" font-size="190" font-weight="900" filter="url(#shadow)" paint-order="stroke fill" stroke-linejoin="round">
+  <text x="30" y="186" fill="none" stroke="#17110d" stroke-width="19">2P</text>
+  <text x="30" y="186" fill="url(#player)" stroke="#fff" stroke-width="10">2P</text>
+  <text x="322" y="186" fill="url(#gold)" stroke="#3e210a" stroke-width="15">WIN</text>
+ </g>
+</svg>
