@@ -13,7 +13,7 @@ if ((Split-Path $sourceRoot -Leaf) -ne 'marmot-game' -or $targetRoot -eq $source
 $files = @('index.html', 'style.css', 'game.js', 'debug.css', 'debug.js',
     'README.md', '.gitignore', '.nojekyll', 'docs/game-spec.md',
     'docs/screen-design.md', 'docs/persona.md', 'docs/market-research.md',
-    'docs/sitemap.md', 'docs/public-release.md', 'scripts/Sync-Public.ps1')
+    'docs/sitemap.md', 'docs/public-release.md', 'docs/Bangers-OFL.txt', 'scripts/Sync-Public.ps1')
 $assetExtensions = @('.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg', '.ico',
     '.mp3', '.wav', '.ogg', '.m4a', '.woff', '.woff2', '.ttf', '.otf')
 

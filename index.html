@@ -4,36 +4,56 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ふれあいまーもっと</title>
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="debug.css">
-    <script src="game.js" defer></script>
-    <script src="debug.js" defer></script>
+    <link rel="stylesheet" href="style.css?v=clash-bonus-results-20261222">
+    <link rel="preload" href="assets/fonts/Bangers-Regular.ttf" as="font" type="font/ttf" crossorigin>
+    <link rel="preload" href="assets/effects/せり合い開始.png" as="image">
+    <link rel="preload" href="assets/effects/説明書き.png" as="image">
+    <link rel="preload" href="assets/effects/1P.png" as="image">
+    <link rel="preload" href="assets/effects/2P.png" as="image">
+    <link rel="stylesheet" href="match-effects.css?v=shared-match-rules-20261222">
+    <script src="audio-manager.js?v=clash-audio-review-20261222" defer></script>
+    <script src="game.js?v=shared-match-rules-20261222" defer></script>
+    <script src="victory-bonus.js?v=shared-match-rules-20261222" defer></script>
 </head>
 <body>
     <main id="game-screen" aria-label="ふれあいまーもっと 戦闘画面">
+        <div id="audio-controls" role="group" aria-label="音量設定">
+            <button id="audio-mute" type="button" aria-label="音声を消す" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path class="speaker-waves speaker-wave-low" d="M16 9a4 4 0 0 1 0 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path class="speaker-waves speaker-wave-high" d="M18 6a8 8 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path class="speaker-off" d="M4 4l16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+            <div class="audio-control-extra"><input id="audio-master" type="range" min="0" max="100" step="1" aria-label="マスター音量" tabindex="-1"><output id="audio-master-value" for="audio-master">100%</output></div>
+        </div>
         <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+            <filter id="roar-camera-offset" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feOffset id="roar-camera-displacement" dx="0" dy="0"/></filter>
+            <filter id="character-edge-soften" x="-2%" y="-2%" width="104%" height="104%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation=".8" result="soft-edge"/><feMerge><feMergeNode in="soft-edge"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
             <filter id="result-logo-isolate" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncA type="linear" slope="1.666667" intercept="-0.666667"/></feComponentTransfer></filter>
-            <filter id="fight-logo-soften" x="-10%" y="-15%" width="120%" height="130%" color-interpolation-filters="sRGB">
-                <!-- Keep the original warm gradient; isolate it from the baked-in black edge. -->
-                <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1.5 0 0 0 -.35" result="warm-mask"/>
-                <feComposite in="warm-mask" in2="SourceAlpha" operator="in" result="letter-alpha"/>
-                <feComposite in="SourceGraphic" in2="letter-alpha" operator="in" result="letters"/>
-                <feMorphology in="letter-alpha" operator="dilate" radius="1.4" result="thin-edge"/>
-                <feFlood flood-color="#713b29"/>
-                <feComposite in2="thin-edge" operator="in" result="brown-edge"/>
-                <feGaussianBlur in="thin-edge" stdDeviation="3" result="soft-alpha"/>
-                <feOffset in="soft-alpha" dy="2" result="shadow-offset"/>
-                <feFlood flood-color="#78351f" flood-opacity=".65"/>
-                <feComposite in2="shadow-offset" operator="in" result="warm-shadow"/>
-                <feMerge><feMergeNode in="warm-shadow"/><feMergeNode in="brown-edge"/><feMergeNode in="letters"/></feMerge>
-            </filter>
-        </svg>
+</svg>
+        <div id="roar-camera-background" aria-hidden="true" hidden></div>
+        <div id="cpu-ground-shadow" class="ground-shadow" aria-hidden="true"></div>
+        <div id="player-ground-shadow" class="ground-shadow" aria-hidden="true"></div>
         <img id="cpu" src="assets/characters/cpu/1_Normal/stand/Stand_enemy.png" alt="CPUのまーもっと">
-        <div id="cpu-hit-mark" aria-hidden="true">HIT!</div>
-        <div id="player-hit-mark" aria-hidden="true">HIT!</div>
+        <div id="cpu-hit-mark" class="impact-popup" aria-hidden="true" hidden></div>
+        <div id="player-hit-mark" class="impact-popup" aria-hidden="true" hidden></div>
         <div id="roar-warning" class="combat-callout" role="status" aria-live="assertive" hidden><span>WARNING!</span></div>
-        <div id="roar-guard" class="combat-callout" role="status" aria-live="polite" hidden><span>GUARD!</span></div>
-        <div id="first-hit-label" role="status" aria-live="polite" hidden>FIRST HIT!</div>
+        <div id="roar-guard" class="combat-callout" role="status" aria-label="GUARD" aria-live="polite" hidden><img src="assets/effects/ブルーシールド・ガードエフェクト.png" alt=""></div>
+        <div id="first-hit-label" role="status" aria-live="polite" aria-label="FIRST HIT!" hidden>
+            <svg class="first-hit-art" viewBox="0 0 330 215" aria-hidden="true">
+                <defs>
+                    <linearGradient id="first-hit-gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".4" stop-color="#fff5a6"/><stop offset="1" stop-color="#ff8d16"/></linearGradient>
+                    <radialGradient id="first-hit-burst"><stop stop-color="#fffde1"/><stop offset=".28" stop-color="#ffed69"/><stop offset=".64" stop-color="#ff9215"/><stop offset="1" stop-color="#cb2511"/></radialGradient>
+                </defs>
+                <g class="first-hit-burst">
+                    <path fill="#b61f0b" d="M165 14 L185 49 245 6 229 52 309 38 269 76 327 96 267 105 298 157 226 132 209 177 173 139 116 170 119 130 38 150 71 111 4 93 79 72 33 24 123 51 137 3Z" transform="translate(-5 -1) scale(1.03 1.12)"/>
+                    <path fill="url(#first-hit-burst)" d="M165 15 185 57 235 24 224 62 284 41 260 76 315 69 279 94 319 107 273 119 298 151 249 139 246 177 207 148 190 187 166 151 132 179 132 145 79 166 96 132 36 139 71 111 26 99 77 86 48 57 98 68 83 34 130 60 137 24 155 58Z"/>
+                    <ellipse cx="165" cy="101" rx="77" ry="48" fill="#fff8ab" opacity=".38"/>
+                </g>
+                <g class="first-hit-rays" fill="none" stroke="#ffdc65" stroke-linecap="round"><path stroke-width="4" d="M30 35 12 20 M48 164 25 180 M285 32 311 15 M286 168 314 185"/><path stroke-width="3" d="M12 75 2 71 M318 132 329 135 M109 16 103 3 M231 183 240 198"/></g>
+                <g class="first-hit-stars" fill="#fff7b0"><path d="M51 36 54 45 63 48 54 51 51 60 48 51 39 48 48 45Z"/><path d="M278 126 281 136 291 139 281 142 278 152 275 142 265 139 275 136Z"/><path d="M263 21 265 27 271 29 265 31 263 37 261 31 255 29 261 27Z"/><path d="M62 151 64 157 70 159 64 161 62 167 60 161 54 159 60 157Z"/></g>
+                <g class="first-hit-type" transform="rotate(-8 165 100)" text-anchor="middle" font-family="Bangers, Impact, sans-serif" font-style="italic" font-weight="bold" letter-spacing="2" stroke-linejoin="round" paint-order="stroke fill">
+                    <g fill="#260a03" stroke="#260a03" stroke-width="11" transform="translate(0 5)"><text x="165" y="87" font-size="72">FIRST</text><text x="165" y="175" font-size="96">HIT!</text></g>
+                    <g fill="none" stroke="#290b0c" stroke-width="12"><text x="165" y="87" font-size="72">FIRST</text><text x="165" y="175" font-size="96">HIT!</text></g>
+                    <g fill="url(#first-hit-gold)" stroke="#a62819" stroke-width="3"><text x="165" y="87" font-size="72">FIRST</text><text x="165" y="175" font-size="96">HIT!</text></g>
+                </g>
+            </svg>
+        </div>
         <img id="carrot" src="assets/carrots/リアルにんじん.png" alt="にんじん">
         <img id="player" src="assets/characters/プレイヤー.png" alt="プレイヤーのまーもっと">
         <img id="player-stamina-effect" class="stamina-empty-effect" src="assets/effects/スタミナ切れ.png" alt="" aria-hidden="true" hidden>
@@ -70,24 +90,44 @@
                 <div class="gauge-track gauge carrot-gauge-track">
                     <div class="carrot-gauge-player"></div>
                     <div class="carrot-gauge-cpu"></div>
-                    <span class="carrot-sprint-marker carrot-sprint-marker-player" aria-hidden="true"></span>
-                    <span class="carrot-sprint-marker carrot-sprint-marker-cpu" aria-hidden="true"></span>
-                    <span class="carrot-struggle-ready" hidden>せり合い可能</span>
+                    <span class="carrot-sprint-marker carrot-sprint-marker-player" aria-hidden="true"><i></i><i></i></span>
+                    <span class="carrot-sprint-marker carrot-sprint-marker-cpu" aria-hidden="true"><i></i><i></i></span>
                     <img class="carrot-gauge-center" src="assets/carrots/ゲームにんじん.png" alt="" aria-hidden="true">
                 </div>
+                    <span class="carrot-struggle-ready" hidden><span class="struggle-status-content"><img class="struggle-status-icon" src="assets/ui/struggle-sumo.svg" alt="" aria-hidden="true"><span class="struggle-status-text"><span class="struggle-status-label">せり合い未解禁</span><span class="struggle-status-detail" hidden></span><strong class="struggle-status-count"></strong></span></span><span class="struggle-unlock-white" aria-hidden="true" hidden></span><span class="struggle-unlock-thunder-layer"><img class="struggle-unlock-thunder" src="assets/effects/thunder1.png" alt="" aria-hidden="true" hidden><img class="struggle-unlock-thunder" src="assets/effects/thunder2.png" alt="" aria-hidden="true" hidden></span></span>
             </div>
         </div>
+        <div id="struggle-dim" aria-hidden="true"></div>
         <img id="struggle-motion" alt="" aria-hidden="true" hidden>
+        <img id="struggle-motion-next" alt="" aria-hidden="true" hidden>
         <div id="struggle-ui" aria-live="polite" hidden>
-            <div class="struggle-title">にんじん争奪！</div>
-            <div class="struggle-mouse" aria-label="ホイールを上と下に交互に操作"><span>上</span><span>下</span></div>
-            <div class="struggle-instruction" id="struggle-instruction">ホイール上/下 または J / K を交互に！</div>
-            <div id="struggle-time" class="struggle-time">3</div>
-            <div class="struggle-scores"><span><span class="struggle-player-id">1P</span> GOOD <strong id="struggle-player-score">0</strong></span><span><span id="struggle-opponent-label">CPU</span> GOOD <strong id="struggle-cpu-score">0</strong></span></div>
-            <div id="struggle-feedback" class="struggle-feedback" aria-live="assertive"></div>
-            <div id="struggle-2p-feedback" class="struggle-feedback" aria-live="assertive" hidden></div>
+            <svg class="rhythm-defs" aria-hidden="true"><defs>
+                <linearGradient id="rhythm-gold" x2="0" y2="1"><stop stop-color="#fffbd2"/><stop offset=".35" stop-color="#ffda67"/><stop offset=".52" stop-color="#9a5b0b"/><stop offset=".72" stop-color="#fff2a2"/><stop offset="1" stop-color="#a25c11"/></linearGradient>
+                <linearGradient id="rhythm-silver" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".35" stop-color="#d6e8ff"/><stop offset=".52" stop-color="#526171"/><stop offset=".72" stop-color="#fff"/><stop offset="1" stop-color="#697d98"/></linearGradient>
+                <linearGradient id="rhythm-red" x2="0" y2="1"><stop stop-color="#ffb1a5"/><stop offset=".38" stop-color="#ff1d31"/><stop offset=".53" stop-color="#970015"/><stop offset=".69" stop-color="#ff253a"/><stop offset="1" stop-color="#700010"/></linearGradient>
+                <linearGradient id="rhythm-blue" x2="0" y2="1"><stop stop-color="#d3f8ff"/><stop offset=".38" stop-color="#239cff"/><stop offset=".53" stop-color="#07479b"/><stop offset=".69" stop-color="#247cff"/><stop offset="1" stop-color="#001d62"/></linearGradient>
+            </defs></svg>
+            <div class="rhythm-header"><img src="assets/ui/struggle-sumo.svg" alt=""><div id="struggle-instruction"></div><div id="struggle-time"></div></div>
+            <div id="rhythm-prepare-guide">
+                <img class="rhythm-intro-mark" src="assets/ui/struggle-sumo.svg" alt="">
+                <div class="rhythm-intro-title"><span class="rhythm-intro-sparks" aria-hidden="true"></span><img src="assets/effects/せり合い開始.png" alt="せり合い開始！"></div>
+                <div class="rhythm-intro-description">
+                    <img class="rhythm-intro-brush" src="assets/effects/説明書き.png" alt="" aria-hidden="true">
+                    <img class="rhythm-intro-description-art" src="assets/effects/説明書き.png" alt="表示されたキーを押せ！">
+                    <div class="rhythm-intro-scoring"><span>正解で＋3〜5点</span><span>誤入力で−1点</span></div>
+                </div>
+                <div class="rhythm-intro-players">
+                    <div class="rhythm-guide-cpu"><img class="rhythm-guide-label" src="assets/effects/2P.png" alt=""><img class="rhythm-guide-kind" src="assets/effects/2P.png" alt=""><img class="rhythm-guide-key" src="assets/effects/2P.png" alt=""></div>
+                    <div class="rhythm-guide-player"><img class="rhythm-guide-label" src="assets/effects/1P.png" alt=""><img class="rhythm-guide-kind" src="assets/effects/1P.png" alt=""><img class="rhythm-guide-key" src="assets/effects/1P.png" alt=""></div>
+                </div>
+            </div>
+            <div class="rhythm-side rhythm-player" data-side="player"><span class="rhythm-side-label"><img src="assets/effects/1P.png" alt="1P"></span><div class="rhythm-symbol"></div><span class="rhythm-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><div id="struggle-feedback" class="rhythm-feedback"></div><div class="rhythm-points"></div><div class="rhythm-total"><strong id="struggle-player-score">0</strong><span class="rhythm-maximum"> / 28</span><div class="rhythm-meter"><i></i></div></div></div>
+            <div class="rhythm-side rhythm-cpu" data-side="cpu"><span class="rhythm-side-label"><img id="struggle-opponent-label" src="assets/effects/cpu-label.svg" alt="CPU"></span><div class="rhythm-symbol"></div><span class="rhythm-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><div id="struggle-2p-feedback" class="rhythm-feedback"></div><div class="rhythm-points"></div><div class="rhythm-total"><strong id="struggle-cpu-score">0</strong><span class="rhythm-maximum"> / 28</span><div class="rhythm-meter"><i></i></div></div></div>
+            <img id="rhythm-award-carrot" src="assets/carrots/ゲームにんじん.png" alt="" aria-hidden="true">
+            <div id="rhythm-award-spark" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            <div id="rhythm-result"></div>
         </div>
-        <div id="finish-label" aria-live="assertive" hidden><span class="finish-shock" aria-hidden="true"></span><span class="finish-logo-motion"><img src="assets/logo/result-finish.svg" alt="FINISH"></span></div>
+        <div id="finish-label" aria-live="assertive" hidden><span class="finish-impact-flash" aria-hidden="true"></span><span class="finish-shock" aria-hidden="true"></span><span class="finish-lines" aria-hidden="true"></span><span class="finish-logo-motion"><img src="assets/logo/result-finish.svg" alt="FINISH"><span class="finish-sheen" aria-hidden="true"></span></span></div>
         <div id="result-shade" aria-hidden="true" hidden></div>
         <div class="result-effect result-effect-player" aria-hidden="true"><i class="result-sparkle"></i><i class="result-sparkle"></i><i class="result-sparkle"></i><i class="result-sparkle"></i></div>
         <div class="result-effect result-effect-cpu" aria-hidden="true"><i class="result-sparkle"></i><i class="result-sparkle"></i><i class="result-sparkle"></i><i class="result-sparkle"></i></div>
@@ -95,7 +135,7 @@
             <div class="outcome-background"></div><div class="outcome-light"></div><div class="outcome-band"></div>
             <div class="outcome-character-entry"><img id="outcome-character" alt=""></div>
         </div>
-        <div id="result-label" role="status" aria-live="assertive" hidden><div class="victory-light" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="result-logo-motion"><img id="result-image" alt=""><span class="victory-sheen" aria-hidden="true"></span></div><span id="result-text"></span>
+        <div id="result-label" role="status" aria-live="assertive" hidden><div class="result-atmosphere" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="victory-light" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="result-logo-motion"><img class="loss-afterimage" src="assets/logo/result-loss.svg" alt="" aria-hidden="true"><img id="result-image" alt=""><span class="victory-sheen" aria-hidden="true"></span></div><span id="result-text"></span>
             <div class="congratulations-motion">
                 <svg class="congratulations-art" viewBox="0 0 1200 140" role="img" aria-label="CONGRATULATIONS!">
                     <defs>
@@ -114,14 +154,8 @@
             <button id="result-title" type="button">タイトルへ</button>
         </div>
         <div id="start-label" role="status" aria-live="assertive" hidden>
-            <div class="fight-effects" aria-hidden="true">
-                <div class="fight-glow"></div>
-                <div class="fight-fire-layer fight-fire-main"></div>
-                <div class="fight-fire-layer fight-fire-wisp"></div>
-                <div class="fight-sparks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-            </div>
+            <div class="fight-effects" aria-hidden="true"><svg class="fight-filter-defs" xmlns="http://www.w3.org/2000/svg"><filter id="fight-flame-distortion" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.025" numOctaves="2" seed="4" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="9" xChannelSelector="R" yChannelSelector="G"/></filter></svg><div class="fight-flame-motion"><img class="fight-flame fight-flame-1" src="assets/logo/Fire1.png" alt=""><img class="fight-flame fight-flame-2" src="assets/logo/Fire2.png" alt=""><img class="fight-flame fight-flame-3" src="assets/logo/Fire3.png" alt=""></div><div class="fight-sparks"></div></div>
             <img id="start-image" alt="">
-            <div class="fight-fire-front" aria-hidden="true"></div>
             <span class="stage-sheen" aria-hidden="true"></span>
         </div>
         <div id="first-hit-guide">
@@ -134,17 +168,40 @@
             </div>
             <span class="first-hit-guide-pointer"></span>
         </div>
-        <div id="title-screen" class="intro-screen">
+        <div id="title-scenery" aria-hidden="true">
+            <img class="title-cloud title-cloud-1" src="assets/title/雲１.png" alt="">
+            <img class="title-cloud title-cloud-2" src="assets/title/雲２.png" alt="">
+            <img class="title-cloud title-cloud-3" src="assets/title/雲３.png" alt="">
+            <img class="title-cloud title-cloud-4" src="assets/title/雲４.png" alt="">
+        </div>
+        <div id="start-gate" role="button" tabindex="0" aria-label="クリックまたはキーを押してスタート">
+            <div class="start-gate-shade">
+                <div class="start-gate-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                <div class="start-gate-copy">
+                    <div class="start-gate-main"><img class="start-gate-carrot" src="assets/carrots/ゲームにんじん.png" alt=""><strong>あそびはじめる</strong></div>
+                    <div class="start-gate-instructions"><span>クリック または キー入力</span><span>マウス・キーボードで操作してください</span></div>
+                </div>
+                <div class="start-gate-sound"><span>♪ 音が流れます</span><span>音量は左下のボタンから調整できます</span></div>
+                <small class="start-gate-copyright">© 2026</small>
+            </div>
+        </div>
+        <div id="title-screen" class="intro-screen" hidden>
+            <div class="title-marmot title-marmot-left" aria-hidden="true"><div class="title-marmot-motion"><img src="assets/title/1P.png?v=20261215" alt=""></div><span class="title-marmot-hit"></span></div>
+            <div class="title-marmot title-marmot-right" aria-hidden="true"><div class="title-marmot-motion"><img src="assets/title/2P.png?v=20261215" alt=""></div><span class="title-marmot-hit"></span></div>
             <img id="title-logo" src="assets/title/タイトル元画像.png" alt="" aria-hidden="true">
             <span id="title-message" hidden></span>
             <button id="start-button" class="hotspot" aria-label="ひとりであそぶ"></button>
             <button id="two-player-button" class="hotspot" aria-label="ふたりであそぶ"></button>
             <button id="records-button" class="hotspot" aria-label="ベスト記録"></button>
+            <label class="title-skip-rules"><input id="skip-rules" type="checkbox"><span>ルール説明をスキップ</span></label>
         </div>
         <section id="rules-screen" class="intro-screen" hidden aria-label="あそびのルール">
-            <div class="rule-comeback-title">ほえて逆転！</div>
+            <h2 class="rule-heading" data-outline="あそびのルール">あそびのルール</h2>
+            <div class="rule-page-three-headline"><strong>ほえるとせり合いで逆転しよう！</strong><span>後半のせり合いが勝負のカギ！</span></div>
+            <div class="rule-comeback-title">ほえて足止め</div>
+            <div class="rule-card-extensions" aria-hidden="true"><i></i><i></i><i></i></div>
             <div class="rule-descriptions" aria-hidden="true"><p></p><p></p><p></p></div>
-            <span id="rule-page-number">1/3</span>
+            <span id="rule-page-number" role="status" aria-label="1ページ目／全3ページ"><i></i><i></i><i></i></span>
             <button class="hotspot rule-tab tab1" data-rule="1" aria-label="基本のあそび方"></button>
             <button class="hotspot rule-tab tab2" data-rule="2" aria-label="スタミナと回復"></button>
             <button class="hotspot rule-tab tab3" data-rule="3" aria-label="ほえる・せり合い"></button>
@@ -152,16 +209,18 @@
             <button id="rule-next" class="hotspot" aria-label="つぎへ"></button>
         </section>
         <section id="two-player-help" class="intro-screen" hidden aria-label="操作を選ぼう">
+            <h2 class="rule-heading picker-heading" data-outline="操作を選ぼう">操作を選ぼう</h2>
+            <div class="picker-headline"><strong>使いたい操作を選んでください</strong><span>※ふたりであそぶときは、同じ操作は選べません。</span></div>
             <div id="control-picker">
               <div id="picker-status" aria-live="polite"></div>
               <div class="control-cards">
                 <button class="control-card" data-control="keyboard" type="button">
                   <strong>キーボード操作</strong><span class="control-icon keyboard-icon" aria-hidden="true"></span><em></em>
-                  <span class="control-guide"><span><kbd>J / K</kbd> 左/右パンチ</span><span><kbd>D / F</kbd> 左/右によける</span><span><kbd>Space</kbd> すわる・ねむる</span><span><kbd>J＋K同時押し</kbd> ほえる</span><span class="control-struggle">せり合い：J / K を交互に連打</span></span>
+                  <span class="control-guide"><span><kbd>J / K</kbd> 左/右パンチ</span><span><kbd>D / F</kbd> 左/右によける</span><span><kbd>Space</kbd> すわる・ねむる</span><span><kbd>J＋K同時押し</kbd> ほえる</span><span class="control-struggle">せり合い：表示された<span class="control-keyword">文字</span>キーを押す</span></span>
                 </button>
                 <button class="control-card" data-control="mouse" type="button">
                   <strong>マウス操作</strong><span class="control-icon mouse-icon" aria-hidden="true"></span><em></em>
-                  <span class="control-guide"><span><kbd>左/右クリック</kbd> 左/右パンチ</span><span><kbd>上/下ホイール</kbd> 左/右によける</span><span><kbd>ホイールクリック</kbd> すわる・ねむる</span><span><kbd class="roar-mouse-input">左右クリック同時押し</kbd> ほえる</span><span class="control-struggle">せり合い：ホイールを上/下交互に回す</span></span>
+                  <span class="control-guide"><span><kbd>左/右クリック</kbd> 左/右パンチ</span><span><kbd>上/下ホイール</kbd> 左/右によける</span><span><kbd>ホイールクリック</kbd> すわる・ねむる</span><span><kbd class="roar-mouse-input">左右クリック同時押し</kbd> ほえる</span><span class="control-struggle">せり合い：表示された<span class="control-keyword">1～9</span>キーを押す</span></span>
                 </button>
               </div>
             </div>
@@ -176,10 +235,13 @@
         </section>
         <section id="results-screen" hidden tabindex="-1" aria-label="対戦結果">
             <div class="results-background"></div>
-            <div class="results-wash"></div>
-            <img class="results-art" src="assets/results/RESULTS_Congratulation!!.png" alt="RESULTS">
-            <img id="results-opponent" class="results-character" alt="" aria-hidden="true">
-            <img id="results-player" class="results-character" alt="" aria-hidden="true">
+            <div class="results-wash"></div><div class="results-art-matte" aria-hidden="true"></div>
+            <img class="results-art results-logo" src="assets/results/RESULTS_Congratulation!!.png" alt="RESULTS">
+            <svg class="results-panel-art" viewBox="0 0 1940 1100" preserveAspectRatio="none" aria-hidden="true"><defs><filter id="results-art-isolate" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncA type="linear" slope="1.1434978" intercept="-.1434978"/></feComponentTransfer></filter><filter id="results-row-ink" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -5 -5 -5 0 12.14"/></filter><mask id="results-panel-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1940" height="1100"><rect x="728" y="230" width="1050" height="685" fill="white"/><rect x="840" y="540" width="830" height="65" fill="black"/><rect x="840" y="620" width="830" height="65" fill="black"/><rect x="840" y="700" width="830" height="65" fill="black"/><rect x="840" y="780" width="830" height="65" fill="black"/></mask><clipPath id="results-row-clip-0"><rect x="840" y="540" width="830" height="65"/></clipPath><clipPath id="results-row-clip-1"><rect x="840" y="620" width="830" height="65"/></clipPath><clipPath id="results-row-clip-2"><rect x="840" y="700" width="830" height="65"/></clipPath><clipPath id="results-row-clip-3"><rect x="840" y="780" width="830" height="65"/></clipPath></defs><rect class="results-panel-blank" x="840" y="540" width="830" height="65" fill="#ead9b3"/><rect class="results-panel-blank" x="840" y="620" width="830" height="65" fill="#ead9b3"/><rect class="results-panel-blank" x="840" y="700" width="830" height="65" fill="#ead9b3"/><rect class="results-panel-blank" x="840" y="780" width="830" height="65" fill="#ead9b3"/><image class="results-panel-base" href="assets/results/RESULTS_Congratulation!!.png" width="1940" height="1100" mask="url(#results-panel-mask)"/><image class="results-bonus-art" data-bonus="0" href="assets/results/RESULTS_Congratulation!!.png" width="1940" height="1100" clip-path="url(#results-row-clip-0)"/><image class="results-bonus-art" data-bonus="1" href="assets/results/RESULTS_Congratulation!!.png" width="1940" height="1100" clip-path="url(#results-row-clip-1)"/><image class="results-bonus-art" data-bonus="2" href="assets/results/RESULTS_Congratulation!!.png" width="1940" height="1100" clip-path="url(#results-row-clip-2)"/><image class="results-bonus-art" data-bonus="3" href="assets/results/RESULTS_Congratulation!!.png" width="1940" height="1100" clip-path="url(#results-row-clip-3)"/></svg>
+            <div id="results-opponent-shadow" class="ground-shadow results-ground-shadow" aria-hidden="true"></div>
+            <div id="results-player-shadow" class="ground-shadow results-ground-shadow" aria-hidden="true"></div>
+            <div class="results-character-wrap results-opponent-wrap"><img id="results-opponent" class="results-character" alt="" aria-hidden="true"></div>
+            <div class="results-character-wrap results-player-wrap"><img id="results-player" class="results-character" alt="" aria-hidden="true"></div>
             <div id="results-total" class="results-total"></div>
             <div class="results-values" aria-label="得点の内訳">
                 <span id="results-victory"></span><span id="results-time"></span>
@@ -197,24 +259,29 @@
             <div class="records-mascot mascot-left"></div><div class="records-mascot mascot-right"></div>
             <section class="records-panel records-summary"><h3>総合実績</h3>
                 <div class="records-best"><span>最高スコア</span><strong id="records-best">―</strong></div>
+                <div id="records-new-record" hidden aria-live="polite"><strong>NEW RECORD!</strong><span id="records-best-difference"></span></div>
                 <div class="records-stat"><span>最速クリア</span><span id="records-fastest">―</span></div>
-                <div class="records-stat"><span>クリア回数</span><span id="records-clears">0回</span></div>
-                <div class="records-stat"><span>プレイ回数</span><span id="records-plays">0回</span></div>
+                <div class="records-stat"><span>クリア回数</span><span id="records-clears">0 / 0回</span></div>
             </section>
             <section class="records-panel records-analysis"><h3>バトル分析</h3><div id="records-chart"></div></section>
             <section class="records-panel records-ranking"><h3>スコアランキング</h3>
-                <div class="records-columns"><span>順位</span><span>名前</span><span>SCORE</span></div><div id="ranking-list"></div>
+                <div class="records-columns"><span>順位</span><span>プレイ日時</span><span>SCORE</span></div><div id="ranking-list"></div>
             </section>
             <button id="ranking-back" type="button">タイトルに戻る</button>
         </section>
         <section id="pause-screen" hidden role="dialog" aria-modal="true" aria-label="一時停止">
             <div id="pause-art">
-                <img src="assets/stop/一時停止.png" alt="">
+                <h1 class="pause-heading">一時停止</h1>
+                <div class="pause-resume-guide"><kbd>Enter</kbd><span>で再開</span></div>
+                <div class="pause-cards">
+                    <section class="pause-card"><h2>キーボード</h2><div class="pause-controls"><kbd>J/K</kbd><span>左/右パンチ</span><kbd>D/F</kbd><span>左/右によける</span><kbd>Space</kbd><span>すわる・ねむる</span><kbd>J+K</kbd><span>ほえる</span></div><div class="pause-struggle"><strong>せり合い</strong><b>表示されたキーを押せ！</b><span class="pause-struggle-2p">A/S/D/F/G/H/J/K/L</span></div></section>
+                    <section class="pause-card"><h2>マウス</h2><div class="pause-controls"><kbd>左/右クリック</kbd><span>左/右パンチ</span><kbd>上/下スクロール</kbd><span>左/右によける</span><kbd>ホイールクリック</kbd><span>すわる・ねむる</span><kbd>左+右クリック</kbd><span>ほえる</span></div><div class="pause-struggle"><strong>せり合い</strong><b>表示されたキーを押せ！</b><span class="pause-struggle-1p">数字キー 1〜9</span></div></section>
+                </div>
                 <button id="pause-resume" type="button" aria-label="再開"></button>
                 <button id="pause-title" type="button" aria-label="タイトルに戻る"></button>
             </div>
-            <div id="pause-confirm" hidden role="alertdialog" aria-modal="true" aria-labelledby="pause-confirm-text">
-                <div><p id="pause-confirm-text">対戦を終了してタイトルへ戻りますか？</p><button id="pause-cancel" type="button">キャンセル</button><button id="pause-confirm-title" type="button">タイトルへ戻る</button></div>
+            <div id="pause-confirm" hidden tabindex="-1" role="alertdialog" aria-modal="true" aria-labelledby="pause-confirm-text" aria-describedby="pause-confirm-description">
+                <div><p id="pause-confirm-text">対戦を終了しますか？</p><p id="pause-confirm-description">現在の対戦を終了し、タイトルに戻ります。</p><div class="pause-confirm-actions"><button id="pause-cancel" type="button">キャンセル</button><button id="pause-confirm-title" type="button">タイトルに戻る</button></div></div>
             </div>
         </section>
         <div id="screen-fade" aria-hidden="true"></div>

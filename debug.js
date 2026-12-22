@@ -11,9 +11,9 @@
     };
     const actions = [
         ['stand','通常の立ち姿勢'],['left-punch','左パンチ'],['right-punch','右パンチ'],
-        ['left-dodge','左回避'],['right-dodge','右回避'],['hit','被弾'],['pickup','にんじんを拾う'],
+        ['left-dodge','左回避'],['right-dodge','右回避'],['hit','被弾・HIT!'],['dodge-success','回避成功・DODGE!'],['pickup','にんじんを拾う'],
         ['eat','通常食事'],['sit-eat','座り食事'],['sit','座り'],['stand-up','立ち上がり'],
-        ['sleep','睡眠'],['fatigue','スタミナ切れ・疲労'],['roar','咆哮'],['counter','咆哮の相殺'],['win','WIN演出'],['lose','LOSS演出']
+        ['sleep','睡眠'],['fatigue','スタミナ切れ・疲労'],['roar','咆哮'],['counter','咆哮の相殺'],['struggle-unlock','競り合い解禁通知'],['struggle','競り合い（異なるパンチ）'],['win','WIN演出'],['lose','LOSS演出']
     ];
     const motion=makePanel('motion-debug-panel','F2：アクション・モーション確認',
         '<label>確認キャラクター<select id="debug-character"><option value="player">プレイヤー</option><option value="cpu0">STAGE 1 CPU</option><option value="cpu1">STAGE 2 CPU</option><option value="cpu2">FINAL STAGE CPU</option></select></label>'+
@@ -24,7 +24,7 @@
         '<h3>一人プレイ：ステージから開始</h3><div class="debug-grid"><button data-stage="0">STAGE 1</button><button data-stage="1">STAGE 2</button><button data-stage="2">FINAL STAGE</button></div>'+
         '<label>操作<select id="debug-practice-control"><option value="mouse">マウス</option><option value="keyboard">キーボード</option></select></label><h3>実戦設定</h3><div class="debug-grid"><button data-setting="invincible">無敵モード OFF</button><button data-setting="cpu">CPU動作 ON</button><button data-setting="pickup">自動にんじん拾い ON</button></div>'+
         '<p>無敵中は時間制限なし（∞）。解除すると元の残り時間から再開します。</p>'+
-        '<h3>勝敗・クリア進行</h3><div class="debug-grid"><button data-progress="win">現在のステージを勝利扱いにする</button><button data-progress="final">最終ステージクリアとして進む</button><button data-progress="lose">敗北扱いにする</button></div><p id="debug-status" role="status"></p>');
+        '<h3>競り合い</h3><div class="debug-grid"><button data-utility="struggle-unlock">食事量を解禁ラインへ</button></div><h3>勝敗・クリア進行</h3><div class="debug-grid"><button data-progress="win">現在のステージを勝利扱いにする</button><button data-progress="final">最終ステージクリアとして進む</button><button data-progress="lose">敗北扱いにする</button></div><p id="debug-status" role="status"></p>');
     const indicator=document.createElement('div'); indicator.id='test-indicators'; indicator.hidden=true; indicator.setAttribute('aria-live','polite'); gameScreen.appendChild(indicator);
     let savedControls=null, pausedByMenu=false, selected='player', seated=false;
     const held=new Set(); let firstButton=null, firstAt=-Infinity;
@@ -69,20 +69,32 @@
         const eatingRise=action==='stand-up'&&carrotState.holder===side();
         prepareMotion();
         const target=side(), other=target==='player'?'cpu':'player';
+        if(action==='struggle-unlock'||action==='struggle'){
+            addCarrotEaten('player',carrotVictoryAmount*2/3);
+            if(action==='struggle'){
+                // Real input/contact path, with deliberately different directions.
+                startPunch(0);startCpuPunch('right');
+            }
+        }
         if(action==='left-punch'||action==='right-punch'){const direction=action.startsWith('left')?'left':'right';if(target==='player')startPunch(direction==='left'?0:2);else startCpuPunch(direction);}
         if(action==='left-dodge'||action==='right-dodge'){const direction=action.startsWith('left')?'left':'right';if(target==='player')startDodge(direction);else startCpuDodge(direction);}
         if(action==='hit'){if(target==='player')receivePlayerPunchHit('left');else receiveCpuPunchHit(punchGeneration,'left');}
+        if(action==='dodge-success'){
+            // Exercise the real success branch, without changing dodge rules.
+            if(target==='player'){startDodge(dodgeDirectionForAttack.left);receivePlayerPunchHit('left');}
+            else {startCpuDodge(dodgeDirectionForAttack.left);receiveCpuPunchHit(punchGeneration,'left');}
+        }
         if(action==='pickup'){if(target==='player'){debugManualPickup=true;tryStartPickup();debugManualPickup=false;}else tryStartCpuPickup();}
         if(action==='eat'||action==='sit-eat'){setCarrotHolder(target);if(action==='sit-eat'){if(target==='player')toggleSitting();else {cpuState.mode='sittingEating';startCpuSitVisual();}seated=true;}}
         if(action==='sit'){
-            if(target==='player'){playerState.mode='sleeping';playInterpolatedPose(sittingMotion,normalImage,()=>showPlayerImage(sittingImage));}
-            else {cpuState.mode='sleeping';playCpuTransition('sit',cpuNormalImage,cpuImages.sit,sittingMotion);}
+            if(target==='player'){playerState.mode='sleeping';playPlayerSeatSequence(false,true);}
+            else {cpuState.mode='sleeping';playCpuSeatSequence(false,true);}
             seated=true;
         }
         if(action==='stand-up'){
             if(eatingRise)setCarrotHolder(target);
-            if(target==='player'){playerState.mode=eatingRise?'sittingEating':'sleeping';cancelPoseVisual();showPlayerImage(eatingRise?eatingImages.sitting:sittingImage);startStandUp();}
-            else{stopCpuPose();cpuState.mode=eatingRise?'sittingEating':'sleeping';cpu.src=eatingRise?cpuImages.eat.sitting:cpuImages.sit;startCpuStandUp();}
+            if(target==='player'){playerState.mode=eatingRise?'sittingEating':'sleeping';cancelPoseVisual();if(eatingRise)showPlayerImage(eatingImages.sitting);else showCpuSeatRest('player');startStandUp();}
+            else{stopCpuPose();cpuState.mode=eatingRise?'sittingEating':'sleeping';if(eatingRise)cpu.src=cpuImages.eat.sitting;else showCpuSeatRest();startCpuStandUp();}
         }
         if(action==='sleep'){if(target==='player')toggleSitting();else{cpuState.mode='sleeping';startCpuSitVisual();}seated=true;}
         if(action==='fatigue'){if(target==='player')setStamina(0);else setCpuStamina(0);}
@@ -152,6 +164,11 @@
             window.updateTestIndicators();return;
         }
         if(button.dataset.utility){
+            if(button.dataset.utility==='struggle-unlock'){
+                if(gamePaused)closePause();
+                addCarrotEaten('player',Math.max(0,carrotVictoryAmount*2/3-carrotState.eaten.player));
+                return;
+            }
             if(matchState.finished)prepareMotion();
             const command=button.dataset.utility;
             if(command==='stamina'){setStamina(maxStamina);setCpuStamina(maxStamina);}

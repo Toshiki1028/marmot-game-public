@@ -1,0 +1,59 @@
+.rule-bonus-line { white-space:nowrap; }
+.rule-bonus-mystery { font-weight:900; background:linear-gradient(to bottom,#ef3045,#ffd020,#36c955,#41dff2,#2869ec,#9341df,#ff55b7); background-clip:text; -webkit-background-clip:text; color:transparent; }
+#game-screen.clash-rules #battle-ui:has(.struggle-unlock-thunder:not([hidden])) { z-index:39; }
+#struggle-ui[data-phase="result"][data-deferred-drop="true"] #rhythm-award-carrot,
+#struggle-ui[data-phase="result"][data-deferred-drop="true"] #rhythm-award-spark { display:none; }
+#struggle-ui[data-phase="bonus"][data-bonus-drop="true"] #rhythm-award-carrot { display:block; animation:rhythm-carrot-draw-flight .7s ease-in both; }
+#game-screen.clash-rules .rhythm-side-label:has(img.is-cpu-label) { clip-path:none; }
+#game-screen.clash-rules .rhythm-side-label:has(img.is-cpu-label)::before { content:''; position:absolute; left:0; top:-5cqh; width:100%; height:calc(68cqw * 181 / 1327); transform:scale(1.5); transform-origin:center; background:#c51b1d; -webkit-mask:url('assets/effects/1P.png') left top / 400% auto no-repeat; mask:url('assets/effects/1P.png') left top / 400% auto no-repeat; }
+#game-screen.clash-rules .struggle-status-count { font-size:3.8cqh; }
+#game-screen.clash-rules #struggle-ui[data-phase="result"] .rhythm-total strong { font-size:21cqh; }
+#game-screen.clash-rules img[src^="assets/characters/cpu/1_Normal/pick up/"] { --motion-brightness:1.03; --motion-saturation:.90; }
+#game-screen.clash-rules img[src^="assets/characters/cpu/2_Army/pick up/"] { --motion-brightness:1.02; --motion-saturation:.93; }
+#game-screen.clash-rules img[src^="assets/characters/cpu/3_Champion/pick up/"] { --motion-brightness:1.03; --motion-saturation:.90; }
+
+#debug-bonus-preview { position:absolute; inset:0; z-index:1100; overflow:hidden; background:rgba(15,9,4,.68); pointer-events:none; }
+#debug-bonus-preview[hidden] { display:none; }
+#debug-bonus-preview > img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+#debug-bonus-preview .debug-bonus-title { z-index:4; }
+.debug-bonus-window { position:absolute; left:12.8%; top:26%; width:74.4%; height:48%; overflow:hidden; background:#1a0b08; }
+.debug-bonus-reel { position:absolute; z-index:1; inset:0; overflow:hidden; }
+.debug-bonus-row { position:absolute; top:50%; left:0; width:100%; height:33.3333%; }
+.debug-bonus-row-art { position:relative; width:70%; height:100%; margin:auto; background-repeat:no-repeat; background-position:center; background-size:150% auto; mix-blend-mode:screen; }
+.debug-bonus-roar-art { position:relative; }
+.debug-bonus-roar-label { position:absolute; left:50%; top:50%; width:150%; height:auto; transform:translate(-50%,-50%); pointer-events:none; }
+.debug-bonus-row.is-winner { z-index:2; }
+.debug-bonus-row.is-winner .debug-bonus-row-art { animation:debug-bonus-winner 650ms both; }
+.debug-bonus-row.is-winner .debug-bonus-row-art::after { content:''; position:absolute; inset:4% 0; border-radius:1cqh; pointer-events:none; background:radial-gradient(ellipse at center,rgba(255,245,200,.15),rgba(255,194,45,.10) 58%,transparent 85%); box-shadow:inset 0 0 1.2cqh rgba(255,228,142,.8), 0 0 1cqh rgba(255,243,194,.95), 0 0 2.4cqh rgba(255,190,42,.9); animation:debug-bonus-glow 150ms ease-out both; }
+.debug-bonus-shade { position:absolute; z-index:2; inset:0; pointer-events:none; background:linear-gradient(to bottom,rgba(0,0,0,.72),rgba(0,0,0,.45) 24%,transparent 36%,transparent 64%,rgba(0,0,0,.45) 76%,rgba(0,0,0,.72)); }
+.has-winner .debug-bonus-shade { background:linear-gradient(to bottom,rgba(0,0,0,.9),rgba(0,0,0,.8) 28%,rgba(0,0,0,.55) 33%,transparent 40%,transparent 60%,rgba(0,0,0,.55) 67%,rgba(0,0,0,.8) 72%,rgba(0,0,0,.9)); }
+.debug-bonus-window::after { content:''; position:absolute; z-index:3; inset:0; pointer-events:none; background:linear-gradient(to bottom,transparent 32.8%,#6f3d08 32.9%,#f4c35d 33.2%,#704008 33.6%,transparent 33.8%,transparent 66.2%,#6f3d08 66.4%,#f4c35d 66.8%,#704008 67.1%,transparent 67.2%); }
+.has-winner .debug-bonus-window::after { z-index:0; }
+@keyframes debug-bonus-winner {
+    0% { transform:scale(1); filter:brightness(1); animation-timing-function:ease-out; }
+    23.0769%, 100% { transform:scale(1.25); filter:brightness(1.35) drop-shadow(0 0 1.2cqh #fff9db) drop-shadow(0 0 2.5cqh #ffcc38); }
+}
+@keyframes debug-bonus-glow { from { opacity:0; } to { opacity:1; } }
+.bonus-result-sides { position:absolute; inset:0; z-index:5; pointer-events:none; }
+.bonus-result-sides[hidden] { display:none; }
+.bonus-result-side { position:absolute; top:12.6%; width:30%; transform:translateY(-50%); display:flex; justify-content:center; align-items:center; gap:2.5cqw; white-space:nowrap; font:900 4.2cqh/1.2 'Bonus Noto Sans JP','Noto Sans JP',sans-serif; -webkit-text-stroke:.32cqh #392311; paint-order:stroke fill; text-shadow:0 .25cqh .12cqh #170d08,0 0 .35cqh #d3a34d; }
+.bonus-result-side[data-side="player"] { left:3%; color:#239cff; }
+.bonus-result-side[data-side="cpu"] { right:3%; color:#ff4050; }
+.bonus-result-label { position:relative; flex:0 0 9cqw; width:9cqw; aspect-ratio:320 / 183; }
+.bonus-result-label img { position:absolute; inset:0 auto auto 0; width:400%; height:auto; max-width:none; clip-path:inset(0 75% 0 0); }
+.bonus-result-label img.is-cpu-label { width:100%; clip-path:none; }
+.bonus-result-label:has(img.is-cpu-label)::before { content:''; position:absolute; inset:0; background:#c51b1d; transform:scale(1.5); -webkit-mask:url('assets/effects/1P.png') left center / 400% auto no-repeat; mask:url('assets/effects/1P.png') left center / 400% auto no-repeat; }
+.bonus-result-side strong { font:inherit; font-size:5.4cqh; font-variant-numeric:tabular-nums; }
+#debug-bonus-preview[data-winner="player"] .bonus-result-side[data-side="cpu"],
+#debug-bonus-preview[data-winner="cpu"] .bonus-result-side[data-side="player"] { color:#aaa6a0; opacity:.7; text-shadow:0 .25cqh .12cqh #170d08; }
+#debug-bonus-preview[data-winner="player"] .bonus-result-side[data-side="cpu"] .bonus-result-label,
+#debug-bonus-preview[data-winner="cpu"] .bonus-result-side[data-side="player"] .bonus-result-label { filter:grayscale(1) brightness(.7); }
+#struggle-ui[data-phase="bonus"] .rhythm-side { visibility:hidden; }
+@font-face { font-family:'Bonus Noto Sans JP'; src:url('assets/fonts/NotoSansJP-VF.ttf') format('truetype'); font-style:normal; font-weight:100 900; font-display:swap; }
+.debug-bonus-status { position:absolute; top:calc(100% + 1cqh); left:0; box-sizing:border-box; width:42.9cqw; padding:.35cqh .4cqw; white-space:nowrap; text-align:center; color:#FFF8E7; font:800 3.36cqh/1.25 'Bonus Noto Sans JP', 'Noto Sans JP', sans-serif; -webkit-text-stroke:.3cqh #302019; paint-order:stroke fill; text-shadow:0 .12cqh .15cqh #302019; background:linear-gradient(90deg,transparent,rgba(var(--bonus-color),.46) 35%,rgba(var(--bonus-color),.46) 65%,transparent); }
+.debug-bonus-status-suffix { font-size:70%; }
+.debug-bonus-status[data-side="cpu"] { left:auto; right:0; }
+#game-screen[data-debug-bonus-side="player"] > :is(#player,.idle-breath-player,.impact-standing-player,.player-seat-pose,.player-sit-transition,.motion-ghost:not(.cpu-motion-ghost):not(.right-punch-trail):not(.dodge-trail)),
+#game-screen[data-debug-bonus-side="cpu"] > :is(#cpu,.idle-breath-cpu,.impact-standing-cpu,.cpu-seat-pose,.cpu-sit-transition,.cpu-action-pose,.cpu-motion-ghost) {
+    filter:url(#character-edge-soften) brightness(var(--actor-brightness)) saturate(var(--actor-saturation)) sepia(var(--actor-warmth)) brightness(var(--motion-brightness,1)) saturate(var(--motion-saturation,1)) sepia(var(--motion-warmth,0)) drop-shadow(0 0 .45cqh var(--debug-bonus-aura)) drop-shadow(0 0 1.2cqh var(--debug-bonus-aura)) drop-shadow(0 0 2.1cqh var(--debug-bonus-aura));
+}
